@@ -1,0 +1,123 @@
+Create a frontend controlled “Calculator Builder” system for my Medical Platform.
+
+Goal:
+I want to add many calculators later from the admin/frontend dashboard without changing code every time.
+
+Add a new admin menu:
+“Calculator Builder”
+
+Features needed:
+1. Add New Calculator
+2. Edit Calculator
+3. Delete Calculator
+4. Calculator List
+5. Publish / Draft status
+6. Category selection
+7. Show calculator in selected places
+
+Calculator creation form fields:
+- Calculator Title
+- Slug / URL
+- Category
+- Short Description
+- Full Content / Instruction
+- Featured Image
+- SEO Title
+- Meta Description
+- FAQ section
+- Schema option
+- Status: Published / Draft
+
+Input Field Builder:
+Admin can create custom input fields:
+- Text
+- Number
+- Select dropdown
+- Radio button
+- Checkbox
+- Date
+- Unit field
+- Label
+- Placeholder
+- Required / Optional
+- Default value
+
+Formula Builder:
+Admin can define calculation formula using input field names.
+Example:
+BMI = weight / ((height / 100) * (height / 100))
+
+Result Builder:
+Admin can create result output:
+- Result title
+- Calculated value
+- Result unit
+- Result category
+- Custom suggestion text
+- Conditional messages
+
+Conditional logic:
+Example:
+If BMI < 18.5 show Underweight
+If BMI >= 18.5 and BMI < 25 show Normal
+If BMI >= 25 and BMI < 30 show Overweight
+If BMI >= 30 show Obese
+
+Placement option:
+Admin can choose where calculator will show:
+- Public tools page
+- Patient dashboard
+- Doctor profile page
+- Appointment page
+- Prescription page sidebar
+- Main menu
+- Homepage section
+
+Frontend public page:
+Each published calculator should automatically create a page:
+`/tools/calculator-slug`
+
+Also create a calculator listing page:
+`/tools`
+
+Design:
+- Mobile responsive
+- Clean medical style UI
+- Easy input form
+- Clear result box
+- Light and dark mode support
+
+Security:
+- Only admin/master admin can create, edit, delete calculator
+- Doctor can only use calculator if allowed
+- Patient can only view public calculators
+
+Database:
+Create proper tables/models for calculators, fields, formulas, results, conditions, placement settings, SEO, and FAQ.
+
+Important:
+Do not break existing Medical Platform features:
+- Prescription software
+- Appointment system
+- Queue system
+- Doctor profile
+- Patient dashboard
+- Admin panel
+- Subscription system
+- Chat system
+- Language system
+
+After creating the Calculator Builder, add one demo calculator:
+BMI Calculator
+
+BMI fields:
+- Weight in KG
+- Height in CM
+
+Formula:
+BMI = weight / ((height / 100) * (height / 100))
+
+Result:
+Show BMI value and category.
+
+Make the system reusable so I can later add Age Calculator, BMR Calculator, Pregnancy Calculator, Diabetes Risk Calculator, Medicine Dose Calculator, and other health calculators from the dashboard.
