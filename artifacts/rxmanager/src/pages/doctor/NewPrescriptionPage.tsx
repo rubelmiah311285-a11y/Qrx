@@ -1618,7 +1618,7 @@ export default function NewPrescriptionPage() {
               )}
 
               {/* Generic → Brand */}
-              <TemplateSection title={L.genericToBrand} items={[]} onApply={applyTemplate} emptyHint={L.genericToBrandHint} searchPlaceholder={L.genericNamePlaceholder} isSearch />
+              <TemplateSection title={L.genericToBrand} items={[]} onApply={applyTemplate} emptyHint={L.genericToBrandHint} searchPlaceholder={L.genericNamePlaceholder} isSearch onSelectMed={selectMedSug} />
 
               {/* Protocol */}
               <TemplateSection title={L.treatmentProtocol} icon="🏥" items={templates["protocol"] ?? []} onApply={applyTemplate} onEdit={editTemplate} onDelete={deleteTemplate} onFavorite={toggleFavorite} favLabel={L.favorites} editLabel={L.editLabel} deleteLabel={L.deleteLabel} />
@@ -1807,11 +1807,12 @@ function NavBtn({ href, icon, label, active }: { href: string; icon: React.React
   );
 }
 
-function TemplateSection({ title, icon, items, onApply, emptyHint, isSearch, searchPlaceholder, onEdit, onDelete, onFavorite, favLabel, editLabel, deleteLabel }: {
+function TemplateSection({ title, icon, items, onApply, emptyHint, isSearch, searchPlaceholder, onEdit, onDelete, onFavorite, favLabel, editLabel, deleteLabel, onSelectMed }: {
   title: string; icon?: string; items: RxTemplate[];
   onApply: (t: RxTemplate) => void; emptyHint?: string; isSearch?: boolean; searchPlaceholder?: string;
   onEdit?: (t: RxTemplate) => void; onDelete?: (t: RxTemplate) => void; onFavorite?: (t: RxTemplate) => void;
   favLabel?: string; editLabel?: string; deleteLabel?: string;
+  onSelectMed?: (s: MedSuggestion) => void;
 }) {
   const [open, setOpen] = useState(true);
   const [q, setQ] = useState("");
@@ -1838,7 +1839,7 @@ function TemplateSection({ title, icon, items, onApply, emptyHint, isSearch, sea
               <Input className="h-6 text-[10px]" placeholder={searchPlaceholder ?? "Generic name..."} value={q} onChange={e => searchMedGeneric(e.target.value)} />
               {medRes.map(s => (
                 <button key={s.id} type="button"
-                  onClick={() => {}}
+                  onClick={() => { if (onSelectMed) onSelectMed(s); setMedRes([]); setQ(""); }}
                   className="w-full text-left px-1.5 py-0.5 rounded hover:bg-muted text-[10px] transition-colors">
                   <div className="font-medium">{s.brandName} {s.strength}</div>
                   <div className="text-muted-foreground">{s.genericName}{s.dosageForm ? ` · ${s.dosageForm}` : ""}</div>

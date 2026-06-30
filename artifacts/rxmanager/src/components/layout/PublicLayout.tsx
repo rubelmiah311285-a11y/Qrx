@@ -46,6 +46,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <Link href="/doctors" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("findDoctor")}</Link>
       <Link href="/shop" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("shop")}</Link>
       <Link href="/track" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("trackQueue")}</Link>
+      <Link href="/track-order" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Track Order</Link>
       <Link href="/blog" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("blog")}</Link>
       <Link href="/doctor-register" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("forDoctors")}</Link>
       {headerItems.map(item => (

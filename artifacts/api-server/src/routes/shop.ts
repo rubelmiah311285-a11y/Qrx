@@ -164,6 +164,17 @@ router.put("/shop/cart/:id", authMiddleware, async (req: any, res): Promise<void
   }
 });
 
+// DELETE /shop/cart/clear  — must be before /:id to avoid "clear" being treated as an id
+router.delete("/shop/cart/clear", authMiddleware, async (req: any, res): Promise<void> => {
+  try {
+    await db.delete(shopCartTable).where(eq(shopCartTable.userId, req.userId));
+    res.json({ message: "Cart cleared" });
+  } catch (err) {
+    logger.error({ err }, "clearCart error");
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
 // DELETE /shop/cart/:id
 router.delete("/shop/cart/:id", authMiddleware, async (req: any, res): Promise<void> => {
   try {
@@ -172,17 +183,6 @@ router.delete("/shop/cart/:id", authMiddleware, async (req: any, res): Promise<v
     res.json({ message: "Removed" });
   } catch (err) {
     logger.error({ err }, "removeFromCart error");
-    res.status(500).json({ error: "Server error" });
-  }
-});
-
-// DELETE /shop/cart/clear
-router.delete("/shop/cart/clear", authMiddleware, async (req: any, res): Promise<void> => {
-  try {
-    await db.delete(shopCartTable).where(eq(shopCartTable.userId, req.userId));
-    res.json({ message: "Cart cleared" });
-  } catch (err) {
-    logger.error({ err }, "clearCart error");
     res.status(500).json({ error: "Server error" });
   }
 });
@@ -242,6 +242,28 @@ router.post("/shop/orders", authMiddleware, async (req: any, res): Promise<void>
     res.status(201).json({ ...order, items: orderItems });
   } catch (err) {
     logger.error({ err }, "placeOrder error");
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /shop/orders/track — public order tracking by phone + order id (must be before /:id)
+router.get("/shop/orders/track", async (req, res): Promise<void> => {
+  try {
+    const { phone, orderId } = req.query as Record<string, string>;
+    if (!phone || !orderId) { res.status(400).json({ error: "phone and orderId required" }); return; }
+    const id = parseInt(orderId);
+    if (isNaN(id)) { res.status(400).json({ error: "Invalid orderId" }); return; }
+    const [order] = await db.select().from(shopOrdersTable)
+      .where(and(eq(shopOrdersTable.id, id), eq(shopOrdersTable.shippingPhone, phone)));
+    if (!order) { res.status(404).json({ error: "Order not found" }); return; }
+    const items = await db.select().from(shopOrderItemsTable).where(eq(shopOrderItemsTable.orderId, order.id));
+    const itemsWithProducts = await Promise.all(items.map(async (item) => {
+      const [product] = await db.select().from(shopProductsTable).where(eq(shopProductsTable.id, item.productId));
+      return { ...item, product };
+    }));
+    res.json({ ...order, items: itemsWithProducts });
+  } catch (err) {
+    logger.error({ err }, "trackOrder error");
     res.status(500).json({ error: "Server error" });
   }
 });

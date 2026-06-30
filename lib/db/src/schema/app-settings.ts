@@ -38,6 +38,7 @@ export const appSettingsTable = pgTable("app_settings", {
   smsApiKey: text("sms_api_key"),
   smsSenderId: text("sms_sender_id"),
   smsEnabled: boolean("sms_enabled").notNull().default(false),
+  shopEnabled: boolean("shop_enabled").notNull().default(true),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 

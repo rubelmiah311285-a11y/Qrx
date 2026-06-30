@@ -37,6 +37,7 @@ function serialize(settings: typeof appSettingsTable.$inferSelect) {
     themeBgDark: settings.themeBgDark ?? null,
     doctorCardLight: settings.doctorCardLight ?? null,
     doctorCardDark: settings.doctorCardDark ?? null,
+    shopEnabled: settings.shopEnabled ?? true,
   };
 }
 
@@ -64,6 +65,7 @@ router.put("/admin/app-settings", async (req, res): Promise<void> => {
     updates.heroOverlayOpacity = Math.max(0, Math.min(100, Math.round(req.body.heroOverlayOpacity)));
   }
   if (typeof req.body.themeColorsEnabled === "boolean") updates.themeColorsEnabled = req.body.themeColorsEnabled;
+  if (typeof req.body.shopEnabled === "boolean") updates.shopEnabled = req.body.shopEnabled;
   for (const key of [
     "themePrimaryLight", "themePrimaryDark", "themeBgLight", "themeBgDark", "doctorCardLight", "doctorCardDark",
   ] as const) {

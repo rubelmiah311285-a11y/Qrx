@@ -61,6 +61,8 @@ import AdminMigrationsPage from "@/pages/admin/AdminMigrationsPage";
 import AdminBlogPage from "@/pages/admin/AdminBlogPage";
 import AdminMenuPage from "@/pages/admin/AdminMenuPage";
 import AdminCalculatorsPage from "@/pages/admin/AdminCalculatorsPage";
+import AdminShopPage from "@/pages/admin/AdminShopPage";
+import TrackOrderPage from "@/pages/TrackOrderPage";
 import ToolsPage from "@/pages/ToolsPage";
 import ToolsCalculatorPage from "@/pages/ToolsCalculatorPage";
 import PatientDashboardPage from "@/pages/patient/PatientDashboardPage";
@@ -100,6 +102,7 @@ function Router() {
       <Route path="/shop/cart" component={CartPage} />
       <Route path="/shop/orders" component={MyOrdersPage} />
       <Route path="/shop/:id" component={ProductDetailPage} />
+      <Route path="/track-order" component={TrackOrderPage} />
 
       {/* Doctor Dashboard */}
       <Route path="/doctor/dashboard" component={DoctorDashboardPage} />
@@ -146,6 +149,7 @@ function Router() {
       <Route path="/admin/blog" component={AdminBlogPage} />
       <Route path="/admin/menu-links" component={AdminMenuPage} />
       <Route path="/admin/calculators" component={AdminCalculatorsPage} />
+      <Route path="/admin/shop" component={AdminShopPage} />
 
       {/* Patient Portal */}
       <Route path="/patient/dashboard" component={PatientDashboardPage} />

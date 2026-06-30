@@ -6,6 +6,7 @@ import {
   Users, ClipboardPlus, CreditCard, Pill, Calendar, Star, Mail, FileText,
   Building, List, MapPin, Image as ImageIcon, Settings, Megaphone, ClipboardList,
   ShieldCheck, Database, Activity, LayoutDashboard, Newspaper, Link2, Calculator,
+  ShoppingBag,
 } from "lucide-react";
 
 const sections = [
@@ -44,6 +45,12 @@ const sections = [
       { name: "Departments", href: "/admin/departments", icon: Building, desc: "Medical departments" },
       { name: "Specialties", href: "/admin/specialties", icon: List, desc: "Doctor specialties" },
       { name: "Locations", href: "/admin/locations", icon: MapPin, desc: "Districts & countries" },
+    ],
+  },
+  {
+    group: "Shop",
+    items: [
+      { name: "Shop Management", href: "/admin/shop", icon: ShoppingBag, desc: "Products, orders & shop settings" },
     ],
   },
   {
