@@ -100,7 +100,7 @@ export default function HomePage() {
   return (
     <PublicLayout>
       {/* Hero Section */}
-      <section className={cn("relative py-16 md:py-28", !heroImg && "bg-gradient-to-br from-primary/10 via-background to-secondary/10")}>
+      <section className={cn("relative py-12 sm:py-20 md:py-28", !heroImg && "bg-gradient-to-br from-primary/10 via-background to-secondary/10")}>
         {heroImg && (
           <>
             <div className="absolute inset-0 bg-cover bg-center pointer-events-none" style={{ backgroundImage: `url(${heroImg})` }} />
@@ -109,20 +109,20 @@ export default function HomePage() {
         )}
         <div className="container mx-auto px-4 relative z-10">
           {detectedCountryName && (
-            <div className="flex items-center justify-center mb-6">
-              <Badge variant="secondary" className="text-sm px-4 py-1.5 gap-2">
+            <div className="flex items-center justify-center mb-4 sm:mb-6">
+              <Badge variant="secondary" className="text-xs sm:text-sm px-3 sm:px-4 py-1.5 gap-2">
                 <Globe className="h-3.5 w-3.5 text-primary" />
                 Showing doctors near <strong>{detectedCountryName}</strong>
               </Badge>
             </div>
           )}
-          <div className={cn("text-center mb-8", heroImg && "text-white")}>
-            <Badge className="mb-4" variant="secondary">International Doctor Directory</Badge>
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
-              Find the Right Doctor,<br />
+          <div className={cn("text-center mb-6 sm:mb-8", heroImg && "text-white")}>
+            <Badge className="mb-3 sm:mb-4" variant="secondary">International Doctor Directory</Badge>
+            <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight mb-4 sm:mb-6 leading-tight">
+              Find the Right Doctor,{" "}
               <span className={heroImg ? "text-teal-300" : "text-primary"}>Book Instantly</span>
             </h1>
-            <p className={cn("text-lg md:text-xl mb-8 max-w-2xl mx-auto", heroImg ? "text-white/85" : "text-muted-foreground")}>
+            <p className={cn("text-base sm:text-lg md:text-xl mb-6 sm:mb-8 max-w-2xl mx-auto", heroImg ? "text-white/85" : "text-muted-foreground")}>
               Search verified doctors across the world. Check availability, book appointments, and track your queue — all in one place.
             </p>
           </div>
@@ -134,16 +134,16 @@ export default function HomePage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Doctor name, specialty, department..."
-                  className="pl-10 h-12 text-base"
+                  className="pl-10 h-11 sm:h-12 text-sm sm:text-base"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                 />
               </div>
-              <Button type="submit" size="lg" className="h-12 px-6 shrink-0">Search</Button>
+              <Button type="submit" size="lg" className="h-11 sm:h-12 px-6 shrink-0">Search</Button>
             </div>
             <div className="flex flex-wrap gap-2 justify-center">
               <Select value={countryFilter} onValueChange={handleCountryChange}>
-                <SelectTrigger className="w-44 h-9 text-sm">
+                <SelectTrigger className="w-40 sm:w-44 h-9 text-sm">
                   <Globe className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
                   <SelectValue placeholder="Select Country" />
                 </SelectTrigger>
@@ -158,11 +158,11 @@ export default function HomePage() {
             </div>
           </form>
 
-          <div className={cn("flex items-center justify-center gap-8 mt-10 text-sm", heroImg ? "text-white/90" : "text-muted-foreground")}>
-            <div className="flex items-center gap-2"><Users className={cn("h-4 w-4", heroImg ? "text-teal-300" : "text-primary")} /><span>500+ Doctors</span></div>
-            <div className="flex items-center gap-2"><Building2 className={cn("h-4 w-4", heroImg ? "text-teal-300" : "text-primary")} /><span>12 Departments</span></div>
-            <div className="flex items-center gap-2"><Award className={cn("h-4 w-4", heroImg ? "text-teal-300" : "text-primary")} /><span>BMDC Verified</span></div>
-            <div className="flex items-center gap-2"><Globe className={cn("h-4 w-4", heroImg ? "text-teal-300" : "text-primary")} /><span>International</span></div>
+          <div className={cn("flex flex-wrap items-center justify-center gap-4 sm:gap-8 mt-8 sm:mt-10 text-xs sm:text-sm", heroImg ? "text-white/90" : "text-muted-foreground")}>
+            <div className="flex items-center gap-1.5 sm:gap-2"><Users className={cn("h-4 w-4 shrink-0", heroImg ? "text-teal-300" : "text-primary")} /><span>500+ Doctors</span></div>
+            <div className="flex items-center gap-1.5 sm:gap-2"><Building2 className={cn("h-4 w-4 shrink-0", heroImg ? "text-teal-300" : "text-primary")} /><span>12 Departments</span></div>
+            <div className="flex items-center gap-1.5 sm:gap-2"><Award className={cn("h-4 w-4 shrink-0", heroImg ? "text-teal-300" : "text-primary")} /><span>BMDC Verified</span></div>
+            <div className="flex items-center gap-1.5 sm:gap-2"><Globe className={cn("h-4 w-4 shrink-0", heroImg ? "text-teal-300" : "text-primary")} /><span>International</span></div>
           </div>
         </div>
       </section>
@@ -207,12 +207,12 @@ export default function HomePage() {
       )}
 
       {/* Departments Grid */}
-      <section className="py-16 container mx-auto px-4">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold mb-3">Browse by Department</h2>
-          <p className="text-muted-foreground">Find specialists in your area of concern</p>
+      <section className="py-10 sm:py-16 container mx-auto px-4">
+        <div className="text-center mb-7 sm:mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3">Browse by Department</h2>
+          <p className="text-muted-foreground text-sm sm:text-base">Find specialists in your area of concern</p>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
           {departments?.map(dept => (
             <Link key={dept.id} href={`/doctors?department=${dept.id}`}>
               <Card className="hover:border-primary hover:shadow-md transition-all cursor-pointer group">
@@ -231,18 +231,18 @@ export default function HomePage() {
 
       {/* Most Senior Doctors */}
       {seniorDoctors.length > 0 && (
-        <section className="py-16">
+        <section className="py-10 sm:py-16">
           <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-6 sm:mb-8">
               <div>
-                <h2 className="text-3xl font-bold flex items-center gap-2"><Award className="h-7 w-7 text-amber-500" />Most Senior Doctors</h2>
-                <p className="text-muted-foreground mt-1">Experienced specialists with the longest standing BMDC registration</p>
+                <h2 className="text-2xl sm:text-3xl font-bold flex items-center gap-2"><Award className="h-6 w-6 sm:h-7 sm:w-7 text-amber-500" />Most Senior Doctors</h2>
+                <p className="text-muted-foreground mt-1 text-sm sm:text-base">Experienced specialists with the longest standing BMDC registration</p>
               </div>
               <Link href="/doctors">
-                <Button variant="outline">View All <ChevronRight className="h-4 w-4 ml-1" /></Button>
+                <Button variant="outline" size="sm">View All <ChevronRight className="h-4 w-4 ml-1" /></Button>
               </Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {seniorDoctors.map(doc => (
                 <Card key={doc.id} className="hover:shadow-lg transition-shadow group border-t-2" style={doctorCardAccent}>
                   <CardContent className="p-5">
@@ -292,18 +292,18 @@ export default function HomePage() {
 
       {/* Featured Doctors */}
       {featuredData && featuredData.doctors.length > 0 && (
-        <section className="py-16 bg-muted/50">
+        <section className="py-10 sm:py-16 bg-muted/50">
           <div className="container mx-auto px-4">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-6 sm:mb-8">
               <div>
-                <h2 className="text-3xl font-bold">Featured Doctors</h2>
-                <p className="text-muted-foreground mt-1">Our most recommended specialists</p>
+                <h2 className="text-2xl sm:text-3xl font-bold">Featured Doctors</h2>
+                <p className="text-muted-foreground mt-1 text-sm sm:text-base">Our most recommended specialists</p>
               </div>
               <Link href="/doctors?featured=true">
-                <Button variant="outline">View All <ChevronRight className="h-4 w-4 ml-1" /></Button>
+                <Button variant="outline" size="sm">View All <ChevronRight className="h-4 w-4 ml-1" /></Button>
               </Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {featuredData.doctors.map(doc => (
                 <Card key={doc.id} className="hover:shadow-lg transition-shadow group border-t-2" style={doctorCardAccent}>
                   <CardContent className="p-5">
@@ -352,12 +352,12 @@ export default function HomePage() {
       )}
 
       {/* How It Works */}
-      <section className="py-16 container mx-auto px-4">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold mb-3">How It Works</h2>
-          <p className="text-muted-foreground">Simple steps to get medical help</p>
+      <section className="py-10 sm:py-16 container mx-auto px-4">
+        <div className="text-center mb-7 sm:mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-3">How It Works</h2>
+          <p className="text-muted-foreground text-sm sm:text-base">Simple steps to get medical help</p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-3xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 max-w-3xl mx-auto">
           {[
             { step: "1", title: "Search Doctor", desc: "Find doctors by specialty, department, location or country", icon: "🔍" },
             { step: "2", title: "Book Appointment", desc: "Book instantly without creating an account", icon: "📅" },
@@ -376,19 +376,19 @@ export default function HomePage() {
       <AdSlot location="homepage_bottom" className="pb-8" />
 
       {/* Doctor Registration CTA */}
-      <section className="py-16 bg-primary text-primary-foreground">
+      <section className="py-12 sm:py-16 bg-primary text-primary-foreground">
         <div className="container mx-auto px-4 text-center">
-          <Stethoscope className="h-12 w-12 mx-auto mb-4 opacity-80" />
-          <h2 className="text-3xl font-bold mb-4">Are you a Doctor?</h2>
-          <p className="text-primary-foreground/80 mb-8 max-w-lg mx-auto">
+          <Stethoscope className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-4 opacity-80" />
+          <h2 className="text-2xl sm:text-3xl font-bold mb-3 sm:mb-4">Are you a Doctor?</h2>
+          <p className="text-primary-foreground/80 mb-6 sm:mb-8 max-w-lg mx-auto text-sm sm:text-base px-2">
             Join our platform to reach patients internationally. Manage appointments, prescriptions, and your live queue — all in one place.
           </p>
-          <div className="flex flex-wrap justify-center gap-4">
+          <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
             <Link href="/doctor-register">
-              <Button size="lg" variant="secondary">Register as Doctor</Button>
+              <Button size="lg" variant="secondary" className="text-sm sm:text-base">Register as Doctor</Button>
             </Link>
             <Link href="/login">
-              <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">Doctor Login</Button>
+              <Button size="lg" variant="outline" className="border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 text-sm sm:text-base">Doctor Login</Button>
             </Link>
           </div>
         </div>
