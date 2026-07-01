@@ -12,16 +12,12 @@ export const bannersTable = pgTable("banners", {
   position: text("position").default("homepage_top"),
   // small | medium | large | custom
   size: text("size").default("medium"),
-  // Custom dimensions (override size preset when set)
   customWidth: integer("custom_width"),
   customHeight: integer("custom_height"),
-  // Desktop-specific dimensions
   desktopWidth: integer("desktop_width"),
   desktopHeight: integer("desktop_height"),
-  // Mobile-specific dimensions
   mobileWidth: integer("mobile_width"),
   mobileHeight: integer("mobile_height"),
-  // Targeting — stored as JSON string arrays e.g. '["Bangladesh","India"]'
   targetCountries: text("target_countries"),
   targetDivisions: text("target_divisions"),
   displayOrder: integer("display_order").default(0),
@@ -29,10 +25,13 @@ export const bannersTable = pgTable("banners", {
   startDate: timestamp("start_date", { withTimezone: true }),
   endDate: timestamp("end_date", { withTimezone: true }),
   isActive: boolean("is_active").notNull().default(true),
+  // Analytics counters
+  impressions: integer("impressions").notNull().default(0),
+  clicks: integer("clicks").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 
-export const insertBannerSchema = createInsertSchema(bannersTable).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertBannerSchema = createInsertSchema(bannersTable).omit({ id: true, createdAt: true, updatedAt: true, impressions: true, clicks: true });
 export type InsertBanner = z.infer<typeof insertBannerSchema>;
 export type Banner = typeof bannersTable.$inferSelect;

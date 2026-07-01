@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, asc } from "drizzle-orm";
+import { eq, asc, sql } from "drizzle-orm";
 import { db, bannersTable } from "@workspace/db";
 import { getActor, writeAudit } from "../lib/admin";
 
@@ -98,6 +98,38 @@ router.patch("/banners/:id", async (req, res): Promise<void> => {
   const [banner] = await db.update(bannersTable).set(updates).where(eq(bannersTable.id, id)).returning();
   if (!banner) { res.status(404).json({ error: "Not found" }); return; }
   await writeAudit(actor, "update", "banner", id);
+  res.json(serialize(banner));
+});
+
+// Public analytics tracking endpoint — no auth required.
+router.post("/banners/:id/track", async (req, res): Promise<void> => {
+  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
+  const event = req.body.event as string;
+  if (event !== "impression" && event !== "click") {
+    res.status(400).json({ error: "event must be 'impression' or 'click'" }); return;
+  }
+  if (event === "impression") {
+    await db.update(bannersTable)
+      .set({ impressions: sql`impressions + 1` })
+      .where(eq(bannersTable.id, id));
+  } else {
+    await db.update(bannersTable)
+      .set({ clicks: sql`clicks + 1` })
+      .where(eq(bannersTable.id, id));
+  }
+  res.sendStatus(204);
+});
+
+// Admin — reset analytics counters for a banner.
+router.post("/banners/:id/reset-analytics", async (req, res): Promise<void> => {
+  const actor = await getActor(req.headers.authorization);
+  if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
+  const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0] : req.params.id);
+  const [banner] = await db.update(bannersTable)
+    .set({ impressions: 0, clicks: 0 })
+    .where(eq(bannersTable.id, id))
+    .returning();
+  if (!banner) { res.status(404).json({ error: "Not found" }); return; }
   res.json(serialize(banner));
 });
 
