@@ -100,7 +100,7 @@ export default function DoctorsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Countries</SelectItem>
-                {countries?.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.flag} {c.name}</SelectItem>)}
+                {(Array.isArray(countries) ? countries : []).map(c => <SelectItem key={c.id} value={String(c.id)}>{c.flag} {c.name}</SelectItem>)}
               </SelectContent>
             </Select>
 
@@ -112,7 +112,7 @@ export default function DoctorsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Cities</SelectItem>
-                  {cities?.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
+                  {(Array.isArray(cities) ? cities : []).map(c => <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>)}
                 </SelectContent>
               </Select>
             )}
@@ -124,7 +124,7 @@ export default function DoctorsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Departments</SelectItem>
-                {departments?.map(d => <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>)}
+                {(Array.isArray(departments) ? departments : []).map(d => <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>)}
               </SelectContent>
             </Select>
 

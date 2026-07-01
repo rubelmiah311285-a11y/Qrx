@@ -220,7 +220,7 @@ export default function DoctorProfilePage() {
                 {editing ? (
                   <Select value={form.departmentId} onValueChange={v => setForm(f => ({ ...f, departmentId: v }))}>
                     <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                    <SelectContent>{departments?.map(d => <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>)}</SelectContent>
+                    <SelectContent>{(Array.isArray(departments) ? departments : []).map(d => <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>)}</SelectContent>
                   </Select>
                 ) : <p className="text-sm font-medium pt-1">{doctor.departmentName || "—"}</p>}
               </div>

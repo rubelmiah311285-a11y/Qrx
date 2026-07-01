@@ -185,7 +185,7 @@ export default function DoctorRegisterPage() {
                   <Select value={form.departmentId} onValueChange={v => setForm(f => ({ ...f, departmentId: v, specialtyId: "" }))}>
                     <SelectTrigger><SelectValue placeholder="Select department" /></SelectTrigger>
                     <SelectContent>
-                      {departments?.map(d => <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>)}
+                      {(Array.isArray(departments) ? departments : []).map(d => <SelectItem key={d.id} value={String(d.id)}>{d.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>

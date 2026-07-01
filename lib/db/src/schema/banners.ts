@@ -8,10 +8,22 @@ export const bannersTable = pgTable("banners", {
   imageUrl: text("image_url"),
   linkUrl: text("link_url"),
   description: text("description"),
-  // homepage_top | homepage_middle | homepage_bottom | doctors_listing | doctor_detail
+  // homepage_top | homepage_middle | homepage_bottom | doctors_listing | doctor_detail | shop | blog | prescription
   position: text("position").default("homepage_top"),
-  // small | medium | large
+  // small | medium | large | custom
   size: text("size").default("medium"),
+  // Custom dimensions (override size preset when set)
+  customWidth: integer("custom_width"),
+  customHeight: integer("custom_height"),
+  // Desktop-specific dimensions
+  desktopWidth: integer("desktop_width"),
+  desktopHeight: integer("desktop_height"),
+  // Mobile-specific dimensions
+  mobileWidth: integer("mobile_width"),
+  mobileHeight: integer("mobile_height"),
+  // Targeting — stored as JSON string arrays e.g. '["Bangladesh","India"]'
+  targetCountries: text("target_countries"),
+  targetDivisions: text("target_divisions"),
   displayOrder: integer("display_order").default(0),
   priority: integer("priority").default(0),
   startDate: timestamp("start_date", { withTimezone: true }),

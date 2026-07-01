@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import {
-  useListBanners, useCreateBanner, useUpdateBanner, useDeleteBanner, getListBannersQueryKey,
+  useListBanners, useCreateBanner, useUpdateBanner, useDeleteBanner,
+  useListCountries, getListBannersQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,8 +14,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Image, Plus, Pencil, Trash2, ExternalLink } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Image, Plus, Pencil, Trash2, ExternalLink, Globe, MapPin, Monitor, Smartphone, Maximize2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+
+const BD_DIVISIONS = ["Dhaka", "Chittagong", "Rajshahi", "Khulna", "Barishal", "Sylhet", "Rangpur", "Mymensingh"];
 
 interface Banner {
   id: number;
@@ -24,6 +29,14 @@ interface Banner {
   description?: string | null;
   position?: string | null;
   size?: string | null;
+  customWidth?: number | null;
+  customHeight?: number | null;
+  desktopWidth?: number | null;
+  desktopHeight?: number | null;
+  mobileWidth?: number | null;
+  mobileHeight?: number | null;
+  targetCountries?: string | null;
+  targetDivisions?: string | null;
   isActive: boolean;
   displayOrder?: number | null;
   priority?: number | null;
@@ -31,7 +44,6 @@ interface Banner {
   endDate?: string | null;
 }
 
-// Convert an ISO timestamp into the value a datetime-local input expects.
 const toLocalInput = (iso?: string | null) => {
   if (!iso) return "";
   const d = new Date(iso);
@@ -40,31 +52,99 @@ const toLocalInput = (iso?: string | null) => {
   return new Date(d.getTime() - off * 60000).toISOString().slice(0, 16);
 };
 
+function parseJsonList(raw?: string | null): string[] {
+  if (!raw) return [];
+  try { return JSON.parse(raw) as string[]; } catch { return []; }
+}
+
+function toJsonString(arr: string[]): string | null {
+  return arr.length > 0 ? JSON.stringify(arr) : null;
+}
+
 const POSITIONS = [
-  { value: "homepage_top", label: "Homepage — Top" },
+  { value: "homepage_top",    label: "Homepage — Top" },
   { value: "homepage_middle", label: "Homepage — Middle" },
   { value: "homepage_bottom", label: "Homepage — Bottom" },
   { value: "doctors_listing", label: "Doctors — Listing" },
-  { value: "doctor_detail", label: "Doctor — Detail" },
+  { value: "doctor_detail",   label: "Doctor — Detail" },
+  { value: "shop",            label: "Shop Page" },
+  { value: "blog",            label: "Blog Page" },
+  { value: "prescription",    label: "Prescription Page" },
 ];
+
 const SIZES = [
-  { value: "small", label: "Small" },
-  { value: "medium", label: "Medium" },
-  { value: "large", label: "Large" },
+  { value: "small",  label: "Small (~96px)" },
+  { value: "medium", label: "Medium (~144px)" },
+  { value: "large",  label: "Large (~208px)" },
+  { value: "custom", label: "Custom (use size fields)" },
 ];
 
 const positionLabel = (v?: string | null) => POSITIONS.find(p => p.value === v)?.label ?? v ?? "—";
 
-const emptyForm = {
+interface FormState {
+  title: string; imageUrl: string; linkUrl: string; description: string;
+  position: string; size: string; isActive: boolean; displayOrder: string; priority: string;
+  startDate: string; endDate: string;
+  customWidth: string; customHeight: string;
+  desktopWidth: string; desktopHeight: string;
+  mobileWidth: string; mobileHeight: string;
+  targetCountries: string[]; targetDivisions: string[];
+}
+
+const emptyForm: FormState = {
   title: "", imageUrl: "", linkUrl: "", description: "",
-  position: "homepage_top", size: "medium", isActive: true, displayOrder: "",
-  priority: "", startDate: "", endDate: "",
+  position: "homepage_top", size: "medium", isActive: true,
+  displayOrder: "", priority: "",
+  startDate: "", endDate: "",
+  customWidth: "", customHeight: "",
+  desktopWidth: "", desktopHeight: "",
+  mobileWidth: "", mobileHeight: "",
+  targetCountries: [], targetDivisions: [],
 };
+
+function MultiCheckboxList({
+  label, icon, items, selected, onChange,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  items: { value: string; label: string }[];
+  selected: string[];
+  onChange: (v: string[]) => void;
+}) {
+  const toggle = (val: string) => {
+    onChange(selected.includes(val) ? selected.filter(s => s !== val) : [...selected, val]);
+  };
+  return (
+    <div className="space-y-1.5">
+      <Label className="flex items-center gap-1.5">{icon}{label}
+        {selected.length > 0 && (
+          <span className="ml-auto text-xs text-primary cursor-pointer" onClick={() => onChange([])}>Clear all</span>
+        )}
+      </Label>
+      <ScrollArea className="h-32 rounded border p-2">
+        <div className="grid grid-cols-2 gap-1.5">
+          {items.map(it => (
+            <label key={it.value} className="flex items-center gap-1.5 cursor-pointer text-xs py-0.5 hover:text-primary">
+              <Checkbox checked={selected.includes(it.value)} onCheckedChange={() => toggle(it.value)} />
+              {it.label}
+            </label>
+          ))}
+        </div>
+      </ScrollArea>
+      {selected.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {selected.map(v => <Badge key={v} variant="secondary" className="text-xs">{v}</Badge>)}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AdminBannersPage() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { data: banners } = useListBanners({ all: "true" });
+  const { data: countries } = useListCountries();
   const invalidate = () => queryClient.invalidateQueries({ queryKey: getListBannersQueryKey({ all: "true" }) });
   const createBanner = useCreateBanner({ mutation: { onSuccess: invalidate } });
   const updateBanner = useUpdateBanner({ mutation: { onSuccess: invalidate } });
@@ -72,18 +152,33 @@ export default function AdminBannersPage() {
 
   const [dialog, setDialog] = useState(false);
   const [editBanner, setEditBanner] = useState<Banner | null>(null);
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState<FormState>(emptyForm);
+  const sf = (patch: Partial<FormState>) => setForm(f => ({ ...f, ...patch }));
+
+  const countryItems = Array.isArray(countries)
+    ? countries.map((c: { id: number; name: string }) => ({ value: c.name, label: c.name }))
+    : [];
+
+  const divisionItems = BD_DIVISIONS.map(d => ({ value: d, label: d }));
 
   const handleOpen = (banner?: Banner) => {
     if (banner) {
       setEditBanner(banner);
-      setForm({
+      sf({
         title: banner.title, imageUrl: banner.imageUrl ?? "",
         linkUrl: banner.linkUrl ?? "", description: banner.description ?? "",
         position: banner.position ?? "homepage_top", size: banner.size ?? "medium",
         isActive: banner.isActive, displayOrder: banner.displayOrder?.toString() ?? "",
         priority: banner.priority?.toString() ?? "",
         startDate: toLocalInput(banner.startDate), endDate: toLocalInput(banner.endDate),
+        customWidth: banner.customWidth?.toString() ?? "",
+        customHeight: banner.customHeight?.toString() ?? "",
+        desktopWidth: banner.desktopWidth?.toString() ?? "",
+        desktopHeight: banner.desktopHeight?.toString() ?? "",
+        mobileWidth: banner.mobileWidth?.toString() ?? "",
+        mobileHeight: banner.mobileHeight?.toString() ?? "",
+        targetCountries: parseJsonList(banner.targetCountries),
+        targetDivisions: parseJsonList(banner.targetDivisions),
       });
     } else {
       setEditBanner(null);
@@ -94,14 +189,21 @@ export default function AdminBannersPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const toInt = (v: string) => v ? Number(v) : null;
     const payload = {
       title: form.title, imageUrl: form.imageUrl,
       linkUrl: form.linkUrl || undefined, description: form.description || undefined,
       position: form.position, size: form.size,
-      isActive: form.isActive, displayOrder: form.displayOrder ? Number(form.displayOrder) : undefined,
+      isActive: form.isActive,
+      displayOrder: form.displayOrder ? Number(form.displayOrder) : undefined,
       priority: form.priority ? Number(form.priority) : undefined,
       startDate: form.startDate ? new Date(form.startDate).toISOString() : null,
       endDate: form.endDate ? new Date(form.endDate).toISOString() : null,
+      customWidth: toInt(form.customWidth), customHeight: toInt(form.customHeight),
+      desktopWidth: toInt(form.desktopWidth), desktopHeight: toInt(form.desktopHeight),
+      mobileWidth: toInt(form.mobileWidth), mobileHeight: toInt(form.mobileHeight),
+      targetCountries: toJsonString(form.targetCountries),
+      targetDivisions: toJsonString(form.targetDivisions),
     };
     try {
       if (editBanner) {
@@ -127,7 +229,7 @@ export default function AdminBannersPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">Banners</h1>
-            <p className="text-muted-foreground text-sm mt-1">Manage promotional banners across the site</p>
+            <p className="text-muted-foreground text-sm mt-1">Manage promotional banners with targeting and custom sizing</p>
           </div>
           <Button size="sm" onClick={() => handleOpen()}>
             <Plus className="mr-1.5 h-3.5 w-3.5" />Add Banner
@@ -141,7 +243,7 @@ export default function AdminBannersPage() {
           </CardContent></Card>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {banners.map(banner => (
+            {(Array.isArray(banners) ? banners : []).map(banner => (
               <Card key={banner.id} className={!banner.isActive ? "opacity-60" : ""}>
                 <div className="aspect-[16/6] bg-muted rounded-t-lg overflow-hidden">
                   <img src={banner.imageUrl ?? ""} alt={banner.title} className="w-full h-full object-cover"
@@ -157,11 +259,32 @@ export default function AdminBannersPage() {
                   <div className="flex flex-wrap gap-1.5 mb-3">
                     <Badge variant="outline" className="text-xs">{positionLabel(banner.position)}</Badge>
                     {banner.size && <Badge variant="outline" className="text-xs capitalize">{banner.size}</Badge>}
-                    {banner.displayOrder != null && <Badge variant="outline" className="text-xs">Order {banner.displayOrder}</Badge>}
-                    {banner.priority ? <Badge variant="outline" className="text-xs">Priority {banner.priority}</Badge> : null}
+                    {banner.priority ? <Badge variant="outline" className="text-xs">P{banner.priority}</Badge> : null}
+                    {(banner.desktopWidth || banner.customWidth) && (
+                      <Badge variant="outline" className="text-xs flex items-center gap-0.5">
+                        <Monitor className="h-2.5 w-2.5" />
+                        {banner.desktopWidth ?? banner.customWidth}×{banner.desktopHeight ?? banner.customHeight}
+                      </Badge>
+                    )}
+                    {banner.mobileWidth && (
+                      <Badge variant="outline" className="text-xs flex items-center gap-0.5">
+                        <Smartphone className="h-2.5 w-2.5" />{banner.mobileWidth}×{banner.mobileHeight}
+                      </Badge>
+                    )}
+                    {banner.targetCountries && parseJsonList(banner.targetCountries).length > 0 && (
+                      <Badge variant="secondary" className="text-xs flex items-center gap-0.5">
+                        <Globe className="h-2.5 w-2.5" />{parseJsonList(banner.targetCountries).length} countries
+                      </Badge>
+                    )}
+                    {banner.targetDivisions && parseJsonList(banner.targetDivisions).length > 0 && (
+                      <Badge variant="secondary" className="text-xs flex items-center gap-0.5">
+                        <MapPin className="h-2.5 w-2.5" />{parseJsonList(banner.targetDivisions).join(", ")}
+                      </Badge>
+                    )}
                     {(banner.startDate || banner.endDate) && (
                       <Badge variant="outline" className="text-xs">
-                        {banner.startDate ? new Date(banner.startDate).toLocaleDateString() : "…"} – {banner.endDate ? new Date(banner.endDate).toLocaleDateString() : "…"}
+                        {banner.startDate ? new Date(banner.startDate).toLocaleDateString() : "…"} –{" "}
+                        {banner.endDate ? new Date(banner.endDate).toLocaleDateString() : "…"}
                       </Badge>
                     )}
                   </div>
@@ -185,41 +308,98 @@ export default function AdminBannersPage() {
       </div>
 
       <Dialog open={dialog} onOpenChange={setDialog}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>{editBanner ? "Edit Banner" : "Add Banner"}</DialogTitle></DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-3 mt-2">
-            <div className="space-y-1.5"><Label>Title *</Label><Input required value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} placeholder="Summer Health Campaign" /></div>
-            <div className="space-y-1.5"><Label>Image URL *</Label><Input required type="url" value={form.imageUrl} onChange={e => setForm(f => ({ ...f, imageUrl: e.target.value }))} placeholder="https://..." /></div>
-            <div className="space-y-1.5"><Label>Link URL</Label><Input type="url" value={form.linkUrl} onChange={e => setForm(f => ({ ...f, linkUrl: e.target.value }))} placeholder="https://..." /></div>
-            <div className="space-y-1.5"><Label>Description</Label><Textarea rows={2} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} placeholder="Short description..." /></div>
+          <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+
+            {/* Basic info */}
+            <div className="space-y-3">
+              <div className="space-y-1.5"><Label>Title *</Label><Input required value={form.title} onChange={e => sf({ title: e.target.value })} placeholder="Summer Health Campaign" /></div>
+              <div className="space-y-1.5"><Label>Image URL *</Label><Input required type="url" value={form.imageUrl} onChange={e => sf({ imageUrl: e.target.value })} placeholder="https://..." /></div>
+              <div className="space-y-1.5"><Label>Link URL</Label><Input type="url" value={form.linkUrl} onChange={e => sf({ linkUrl: e.target.value })} placeholder="https://..." /></div>
+              <div className="space-y-1.5"><Label>Description</Label><Textarea rows={2} value={form.description} onChange={e => sf({ description: e.target.value })} placeholder="Short description..." /></div>
+            </div>
+
+            {/* Position + Size */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Position</Label>
-                <Select value={form.position} onValueChange={v => setForm(f => ({ ...f, position: v }))}>
+                <Label>Display Position</Label>
+                <Select value={form.position} onValueChange={v => sf({ position: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{POSITIONS.map(p => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Size</Label>
-                <Select value={form.size} onValueChange={v => setForm(f => ({ ...f, size: v }))}>
+                <Label>Preset Size</Label>
+                <Select value={form.size} onValueChange={v => sf({ size: v })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{SIZES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
+
+            {/* Custom size */}
+            <div className="rounded-lg border p-3 space-y-2">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5"><Maximize2 className="h-3.5 w-3.5" />Custom Size (px) — overrides preset</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1"><Label className="text-xs">Width</Label><Input type="number" min={1} value={form.customWidth} onChange={e => sf({ customWidth: e.target.value })} placeholder="e.g. 800" /></div>
+                <div className="space-y-1"><Label className="text-xs">Height</Label><Input type="number" min={1} value={form.customHeight} onChange={e => sf({ customHeight: e.target.value })} placeholder="e.g. 200" /></div>
+              </div>
+            </div>
+
+            {/* Desktop / Mobile sizes */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5"><Label>Display Order</Label><Input type="number" value={form.displayOrder} onChange={e => setForm(f => ({ ...f, displayOrder: e.target.value }))} placeholder="1" /></div>
-              <div className="space-y-1.5"><Label>Priority</Label><Input type="number" value={form.priority} onChange={e => setForm(f => ({ ...f, priority: e.target.value }))} placeholder="0" /></div>
+              <div className="rounded-lg border p-3 space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5"><Monitor className="h-3.5 w-3.5" />Desktop Size (px)</p>
+                <div className="space-y-1"><Label className="text-xs">Width</Label><Input type="number" min={1} value={form.desktopWidth} onChange={e => sf({ desktopWidth: e.target.value })} placeholder="1200" /></div>
+                <div className="space-y-1"><Label className="text-xs">Height</Label><Input type="number" min={1} value={form.desktopHeight} onChange={e => sf({ desktopHeight: e.target.value })} placeholder="300" /></div>
+              </div>
+              <div className="rounded-lg border p-3 space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5"><Smartphone className="h-3.5 w-3.5" />Mobile Size (px)</p>
+                <div className="space-y-1"><Label className="text-xs">Width</Label><Input type="number" min={1} value={form.mobileWidth} onChange={e => sf({ mobileWidth: e.target.value })} placeholder="390" /></div>
+                <div className="space-y-1"><Label className="text-xs">Height</Label><Input type="number" min={1} value={form.mobileHeight} onChange={e => sf({ mobileHeight: e.target.value })} placeholder="150" /></div>
+              </div>
             </div>
+
+            {/* Country targeting */}
+            <MultiCheckboxList
+              label="Country Targeting (leave empty to show everywhere)"
+              icon={<Globe className="h-3.5 w-3.5" />}
+              items={countryItems}
+              selected={form.targetCountries}
+              onChange={v => sf({ targetCountries: v })}
+            />
+
+            {/* Division targeting */}
+            <MultiCheckboxList
+              label="Division / State Targeting (Bangladesh)"
+              icon={<MapPin className="h-3.5 w-3.5" />}
+              items={divisionItems}
+              selected={form.targetDivisions}
+              onChange={v => sf({ targetDivisions: v })}
+            />
+
+            {/* Scheduling */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5"><Label>Start date</Label><Input type="datetime-local" value={form.startDate} onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} /></div>
-              <div className="space-y-1.5"><Label>End date</Label><Input type="datetime-local" value={form.endDate} onChange={e => setForm(f => ({ ...f, endDate: e.target.value }))} /></div>
+              <div className="space-y-1.5"><Label>Start Date &amp; Time</Label><Input type="datetime-local" value={form.startDate} onChange={e => sf({ startDate: e.target.value })} /></div>
+              <div className="space-y-1.5"><Label>End Date &amp; Time</Label><Input type="datetime-local" value={form.endDate} onChange={e => sf({ endDate: e.target.value })} /></div>
             </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="bannerActive">Active</Label>
-              <Switch id="bannerActive" checked={form.isActive} onCheckedChange={v => setForm(f => ({ ...f, isActive: v }))} />
+
+            {/* Priority / Order */}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5"><Label>Priority (higher = first)</Label><Input type="number" value={form.priority} onChange={e => sf({ priority: e.target.value })} placeholder="0" /></div>
+              <div className="space-y-1.5"><Label>Display Order</Label><Input type="number" value={form.displayOrder} onChange={e => sf({ displayOrder: e.target.value })} placeholder="0" /></div>
             </div>
+
+            {/* Active */}
+            <div className="flex items-center justify-between rounded-lg border px-4 py-3">
+              <div>
+                <p className="font-medium text-sm">Active</p>
+                <p className="text-xs text-muted-foreground">Inactive banners are hidden from the site</p>
+              </div>
+              <Switch checked={form.isActive} onCheckedChange={v => sf({ isActive: v })} />
+            </div>
+
             <Button type="submit" className="w-full" disabled={createBanner.isPending || updateBanner.isPending}>
               {editBanner ? "Update Banner" : "Create Banner"}
             </Button>

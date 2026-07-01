@@ -9,11 +9,23 @@ export const advertisementsTable = pgTable("advertisements", {
   title: text("title").notNull(),
   imageUrl: text("image_url").notNull(),
   linkUrl: text("link_url"),
-  // homepage_hero | homepage_middle | homepage_bottom
+  // homepage_hero | homepage_middle | homepage_bottom | doctors_listing | doctor_detail | shop | blog
   location: text("location").notNull().default("homepage_middle"),
+  // Custom dimensions (override default height when set)
+  customWidth: integer("custom_width"),
+  customHeight: integer("custom_height"),
+  // Desktop-specific dimensions
+  desktopWidth: integer("desktop_width"),
+  desktopHeight: integer("desktop_height"),
+  // Mobile-specific dimensions
+  mobileWidth: integer("mobile_width"),
+  mobileHeight: integer("mobile_height"),
+  // Targeting — stored as JSON string arrays e.g. '["Bangladesh","India"]'
+  targetCountries: text("target_countries"),
+  targetDivisions: text("target_divisions"),
   priority: integer("priority").notNull().default(0),
-  startDate: text("start_date"),
-  endDate: text("end_date"),
+  startDate: timestamp("start_date", { withTimezone: true }),
+  endDate: timestamp("end_date", { withTimezone: true }),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

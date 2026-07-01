@@ -13,3 +13,4 @@
 - [Data import scoping](data-import-scoping.md) — migrations import is doctor/assistant-scoped server-side; bulk exports must paginate (page limit capped at 200), not single-shot
 - [Print without header](print-without-header.md) — toggle header off then print via rAF+afterprint, never a fixed setTimeout (race-prone)
 - [Bangla font](bangla-font.md) — use Unicode Kalpurush (self-hosted), NOT SutonnyMJ; SutonnyMJ is ASCII/Bijoy and can't render the app's Unicode Bangla
+- [Array.isArray hook guard](array-isarray-guard.md) — customFetch returns null for 304 responses; all hook data that's typed as T[] must be guarded with Array.isArray() before .map/.filter

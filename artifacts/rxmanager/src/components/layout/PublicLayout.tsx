@@ -37,8 +37,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
   const toggleLang = () => setLang(lang === "en" ? "bn" : "en");
 
-  const headerItems = (menuItems ?? []).filter(m => m.location === "header" || m.location === "both");
-  const footerItems = (menuItems ?? []).filter(m => m.location === "footer" || m.location === "both");
+  const menuItemsArr = Array.isArray(menuItems) ? menuItems : [];
+  const headerItems = menuItemsArr.filter(m => m.location === "header" || m.location === "both");
+  const footerItems = menuItemsArr.filter(m => m.location === "footer" || m.location === "both");
 
   const NavLinks = () => (
     <>

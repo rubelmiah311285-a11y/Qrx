@@ -149,7 +149,7 @@ export default function HomePage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Countries</SelectItem>
-                  {countries?.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.flag} {c.name}</SelectItem>)}
+                  {(Array.isArray(countries) ? countries : []).map(c => <SelectItem key={c.id} value={String(c.id)}>{c.flag} {c.name}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Button type="button" variant="outline" size="sm" className="h-9" onClick={() => setLocation("/doctors")}>
@@ -213,7 +213,7 @@ export default function HomePage() {
           <p className="text-muted-foreground text-sm sm:text-base">Find specialists in your area of concern</p>
         </div>
         <div className="grid grid-cols-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
-          {departments?.map(dept => (
+          {(Array.isArray(departments) ? departments : []).map(dept => (
             <Link key={dept.id} href={`/doctors?department=${dept.id}`}>
               <Card className="hover:border-primary hover:shadow-md transition-all cursor-pointer group">
                 <CardContent className="p-4 text-center">
